@@ -2,9 +2,11 @@
 
 from typing import Annotated
 
+from fastapi import BackgroundTasks
 from fastapi import Depends
 from fastapi import status
 
+from src.background_tasks import send_login_email_message_task
 from src.controllers import AuthorizationController
 from src.dependencies import get_authorization_controller
 from src.schemas.requests import LoginRequestSchema
@@ -35,12 +37,20 @@ web_authorization_router = CustomRouter(
 async def user_login(
     login_request: LoginRequestSchema,
     authorization_controller: Annotated[AuthorizationController, Depends(get_authorization_controller)],
+    background_tasks: BackgroundTasks,
 ) -> TokensResponse:
     """
     Вход пользователя в приложение.
     """
 
-    return await authorization_controller.login_user(login_request=login_request)
+    tokens_response, username, email = await authorization_controller.login_user(login_request=login_request)
+    background_tasks.add_task(
+        send_login_email_message_task,
+        email_to=email,
+        username=username,
+    )
+
+    return tokens_response
 
 
 authorization_router = web_authorization_router.api_router

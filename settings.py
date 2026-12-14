@@ -42,5 +42,16 @@ class AppSettings(BaseSettings):
     REFRESH_TOKEN_EXPIRES_MINUTES: int = 60 * 24 * 30
     APPLICATION_ID: int = 1
 
+    # SMTP
+    SMTP_HOST: str = 'example.mail.com'
+    SMTP_PORT: int = 587
+    SMTP_USER: str = 'example@gmail.com'
+    SMTP_PASSWORD: str = 'change-me-app-password'
+    SMTP_TIMEOUT: int = 10
+    SMTP_USE_TLS: bool = False
+    SMTP_START_TLS: bool = True
+    SMTP_ALLOWED_SENDER_DOMAINS: str = 'example.com'
+    IS_NEED_SEND_EMAIL: bool = False
+
 
 app_settings = AppSettings()
