@@ -12,8 +12,8 @@ class PostShortDto(MixinIdSchema):
     Краткий DTO поста.
     """
 
-    author_id: int = Field(
-        description='ID автора поста',
+    user_id: int = Field(
+        description='ID пользователя, создавшего пост',
         ge=1,
         kw_only=True,
         examples=[1],

@@ -16,9 +16,10 @@ from src.exceptions import ConflictError
 from src.interfaces.repositories import BaseRepositoryInterface
 from src.models import MixinAutoIdModel
 from src.schemas.common import BaseSchema
+from src.schemas.common import MixinIdSchema
 
 ModelType = TypeVar('ModelType', bound=MixinAutoIdModel)
-FullSchema = TypeVar('FullSchema', bound=BaseSchema)
+FullSchema = TypeVar('FullSchema', bound=MixinIdSchema)
 ShortSchema = TypeVar('ShortSchema', bound=BaseSchema)
 
 
@@ -143,6 +144,7 @@ class BaseDbRepository(BaseRepositoryInterface, Generic[ModelType, FullSchema, S
 
         values = dto.model_dump(exclude={'id'}, exclude_none=True)
 
+        model: Optional[ModelType]
         if dto.id is None:
             model = self._model_type(**values)
             self._async_db_session.add(model)
@@ -154,6 +156,8 @@ class BaseDbRepository(BaseRepositoryInterface, Generic[ModelType, FullSchema, S
 
             for field_name, value in values.items():
                 setattr(model, field_name, value)
+
+        assert model is not None
 
         try:
             await self._async_db_session.flush()
@@ -187,6 +191,8 @@ class BaseDbRepository(BaseRepositoryInterface, Generic[ModelType, FullSchema, S
 
         result = await self._async_db_session.execute(statement=delete_statement)
         await self.commit()
-        CustomLogger.debug(f'Delete {self._model_type.__name__} id={object_id}: {result.rowcount == 1}')
+        rowcount = getattr(result, 'rowcount', 0)
+        is_deleted = int(rowcount) == 1
+        CustomLogger.debug(f'Delete {self._model_type.__name__} id={object_id}: {is_deleted}')
 
-        return result.rowcount == 1
+        return is_deleted

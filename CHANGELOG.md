@@ -313,3 +313,26 @@ HTML-шаблон через `StaticFilesRepository`, подставляет и�
   а роутер входа ставит `send_login_email_message_task` в `BackgroundTasks`;
 - при `IS_NEED_SEND_EMAIL=false` реальное SMTP-подключение не выполняется, что
   позволяет проверять вход без почтового сервера.
+
+## Лабораторная работа №7 — финальный проект
+
+Вопросов в основной части нет.
+
+### Что сделано
+
+- добавлены конфигурации `mypy.ini` и `tox.ini`, в `requirements/requirements.txt`
+  включены `flake8`, `mypy`, плагины и стабы типов;
+- весь проект проходит проверки `flake8` и `mypy` без ошибок и предупреждений;
+- поле `author_id` у постов переименовано в `user_id` (`PostModel`, `PostFullDto`,
+  `PostShortDto`) и добавлена миграция Alembic
+  `rename post author_id to user_id`;
+- при создании поста `user_id` берётся из текущей сессии (JWT-пользователь),
+  а не из тела запроса;
+- добавлена конечная точка `GET /web/v1/post/user/{user_id}` для выборки постов
+  пользователя с пагинацией (`limit`, `offset`) и фильтром по дате создания
+  (`createdFrom`, `createdTo`);
+- добавлена ERD-схема: `erd_schema.drawio`, `docs/erd_schema.svg`,
+  `docs/erd_schema.png`;
+- обновлены `Dockerfile`, `docker-compose.yml` и корневой `entrypoint.sh`
+  (миграции + запуск Uvicorn);
+- обновлён `README.md` под итоговую структуру и эндпоинты `/web` и `/admin`.

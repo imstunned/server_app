@@ -20,6 +20,16 @@ class SessionManager:
         return external_request_session.get()
 
     @classmethod
+    def get_user_id(cls) -> int:
+        """
+        Получение идентификатора текущего пользователя.
+
+        :return: Идентификатор пользователя.
+        """
+
+        return external_request_session.get().user_id
+
+    @classmethod
     def update_user_id(cls, user_id: int) -> None:
         """
         Установка идентификатора пользователя в текущей сессии.
