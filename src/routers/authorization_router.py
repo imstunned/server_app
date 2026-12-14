@@ -2,7 +2,6 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter
 from fastapi import Depends
 from fastapi import status
 
@@ -10,12 +9,15 @@ from src.controllers import AuthorizationController
 from src.dependencies import get_authorization_controller
 from src.schemas.requests import LoginRequestSchema
 from src.schemas.responses import TokensResponse
+from .custom_router import CustomRouter
 
-authorization_router = APIRouter(
-    prefix='/authorization',
-    tags=['Авторизация'],
+web_authorization_router = CustomRouter(
+    router_prefix='/authorization',
+    name='Авторизация',
+    description='Методы для работы с авторизацией',
     deprecated=False,
     dependencies=None,
+    has_authentication=False,
     responses={
         status.HTTP_400_BAD_REQUEST: {
             'description': 'Недействительные учётные данные',
@@ -24,7 +26,7 @@ authorization_router = APIRouter(
 )
 
 
-@authorization_router.post(
+@web_authorization_router.api_router.post(
     path='/login',
     summary='Вход в приложение',
     description='Проверяет логин и пароль и возвращает пару JWT-токенов.',
@@ -39,3 +41,6 @@ async def user_login(
     """
 
     return await authorization_controller.login_user(login_request=login_request)
+
+
+authorization_router = web_authorization_router.api_router

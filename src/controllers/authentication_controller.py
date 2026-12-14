@@ -5,6 +5,8 @@ from typing import Dict
 from typing import Optional
 from typing import Union
 
+from src.builtin_types import CustomLogger
+from src.builtin_types import external_request_session
 from src.exceptions import ExpiredJwtTokenError
 from src.exceptions import InvalidAccessTokenError
 from src.exceptions import InvalidRefreshTokenError
@@ -86,6 +88,7 @@ class AuthenticationController(TokensController):
             await self._refresh_token_repository.delete_one_by_id(
                 object_id=token_dto.id,  # type: ignore[arg-type]
             )
+            CustomLogger.info(f'User {token_dto.user_id} logged out')
 
             return dict()
 
@@ -108,7 +111,7 @@ class AuthenticationController(TokensController):
         try:
             token_dto = CommonUtils.decode_jwt_token(token=verify_access_token_request.access_token)
         except (ExpiredJwtTokenError, InvalidTokenError) as exc:
-            print(f'Error decode access token: {exc}')
+            CustomLogger.warning(f'Error decode access token: {exc}')
 
         if token_dto:
             if await self._check_token(token_dto=token_dto):
@@ -116,9 +119,15 @@ class AuthenticationController(TokensController):
 
                 if user_dto:
                     if not user_dto.is_deleted:
+                        session = external_request_session.get()
+                        session.user_id = user_dto.id  # type: ignore[assignment]
+
                         return VerifyAccessTokenResponseMapper.map_verify_access_token_response(
                             access_token=verify_access_token_request.access_token,
+                            session=session,
                         )
+
+        CustomLogger.warning('Invalid access token')
 
         raise InvalidAccessTokenError()
 
@@ -136,7 +145,7 @@ class AuthenticationController(TokensController):
         try:
             token_dto = CommonUtils.decode_jwt_token(token=refresh_token_request.refresh_token)
         except (ExpiredJwtTokenError, InvalidTokenError) as exc:
-            print(f'Error decode refresh token: {exc}')
+            CustomLogger.warning(f'Error decode refresh token: {exc}')
 
         if token_dto:
             if await self._check_token(token_dto=token_dto, is_refresh=True):
@@ -145,8 +154,11 @@ class AuthenticationController(TokensController):
                 if user_dto:
                     if not user_dto.is_deleted:
                         await self._refresh_token_repository.delete_one_by_id(object_id=token_dto.id)
+                        CustomLogger.info(f'Refresh tokens for user {user_dto.id}')
 
                         return await self.create_tokens(user_id=user_dto.id)
+
+        CustomLogger.warning('Invalid refresh token')
 
         raise InvalidRefreshTokenError()
 
