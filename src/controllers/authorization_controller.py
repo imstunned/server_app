@@ -2,6 +2,7 @@
 
 from passlib.context import CryptContext
 
+from src.builtin_types import CustomLogger
 from src.exceptions import InvalidCredentialsError
 from src.repositories import AccessTokenRepository
 from src.repositories import RefreshTokenRepository
@@ -50,6 +51,10 @@ class AuthorizationController(TokensController):
             )
 
             if is_valid_password:
+                CustomLogger.info(f'User {user_dto.id} logged in')
+
                 return await self.create_tokens(user_id=user_dto.id)  # type: ignore[arg-type]
+
+        CustomLogger.warning(f'Invalid credentials for login {login_request.login}')
 
         raise InvalidCredentialsError()

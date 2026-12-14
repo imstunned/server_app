@@ -1,9 +1,12 @@
 """Ответ на проверку access-токена."""
 
+from typing import Optional
+
 from pydantic import Field
 
 from src.enums import RegexEnum
 from src.schemas.common import BaseSchema
+from .session_response import SessionResponse
 
 
 class VerifyAccessTokenResponse(BaseSchema):
@@ -15,4 +18,8 @@ class VerifyAccessTokenResponse(BaseSchema):
         description='Токен доступа',
         pattern=RegexEnum.JWT_TOKEN.value,
         examples=['eyJhbGciOiJIUz.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZS.SflKxwRJSMeKKF2QT4fwp'],
+    )
+    session: Optional[SessionResponse] = Field(
+        default=None,
+        description='Информация о сессии запроса',
     )

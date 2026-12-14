@@ -1,5 +1,6 @@
 """Контроллер для работы с токенами."""
 
+from src.builtin_types import CustomLogger
 from src.interfaces.controllers import BaseControllerInterface
 from src.repositories import AccessTokenRepository
 from src.repositories import RefreshTokenRepository
@@ -44,6 +45,7 @@ class TokensController(BaseControllerInterface):
         access_token_full_dto = await self._access_token_repository.upsert(dto=access_token_full_dto)
 
         await self._user_repository.update_last_login_at(user_id=user_id)
+        CustomLogger.info(f'Created token pair for user {user_id}')
 
         return TokensResponseMapper.map_tokens_response(
             access_token=CommonUtils.create_jwt_token(token_dto=access_token_full_dto),

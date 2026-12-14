@@ -3,7 +3,6 @@
 from typing import Annotated
 from typing import List
 
-from fastapi import APIRouter
 from fastapi import Depends
 from fastapi import HTTPException
 from fastapi import Path
@@ -15,12 +14,15 @@ from src.schemas.data_transfer_objects import PostCreateDto
 from src.schemas.data_transfer_objects import PostFullDto
 from src.schemas.data_transfer_objects import PostShortDto
 from src.schemas.data_transfer_objects import PostUpdateDto
+from .custom_router import CustomRouter
 
-post_router = APIRouter(
-    prefix='/post',
-    tags=['Посты'],
+web_post_router = CustomRouter(
+    router_prefix='/post',
+    name='Посты',
+    description='Методы для работы с постами блога',
     deprecated=False,
     dependencies=None,
+    has_authentication=True,
     responses={
         status.HTTP_404_NOT_FOUND: {
             'description': 'Пост не найден',
@@ -29,7 +31,7 @@ post_router = APIRouter(
 )
 
 
-@post_router.get(
+@web_post_router.api_router.get(
     path='/many',
     summary='Список постов',
     description='Возвращает список всех постов блога.',
@@ -45,7 +47,7 @@ async def get_post_many(
     return await post_controller.get_post_many()
 
 
-@post_router.get(
+@web_post_router.api_router.get(
     path='/{post_id}',
     summary='Пост по ID',
     description='Возвращает один пост по его идентификатору.',
@@ -74,7 +76,7 @@ async def get_post_by_id(
     return post
 
 
-@post_router.post(
+@web_post_router.api_router.post(
     path='',
     status_code=status.HTTP_201_CREATED,
     summary='Создание поста',
@@ -92,7 +94,7 @@ async def create_post(
     return await post_controller.create_post(post_create_dto=post_create_dto)
 
 
-@post_router.patch(
+@web_post_router.api_router.patch(
     path='/{post_id}',
     summary='Обновление поста',
     description='Частично обновляет поля поста.',
@@ -122,7 +124,7 @@ async def update_post(
     return post
 
 
-@post_router.delete(
+@web_post_router.api_router.delete(
     path='/{post_id}',
     summary='Удаление поста',
     description='Удаляет пост по его идентификатору.',
@@ -149,3 +151,6 @@ async def delete_post(
         )
 
     return is_deleted
+
+
+post_router = web_post_router.api_router

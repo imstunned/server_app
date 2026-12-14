@@ -3,6 +3,7 @@
 from typing import List
 from typing import Optional
 
+from src.builtin_types import CustomLogger
 from src.interfaces.controllers import BaseControllerInterface
 from src.repositories import PostRepository
 from src.schemas.data_transfer_objects import PostCreateDto
@@ -47,6 +48,7 @@ class PostController(BaseControllerInterface):
         :return: Полный DTO созданного поста.
         """
 
+        CustomLogger.info('Create post')
         post_full_dto = PostFullDtoMapper.map_from_create_dto(post_create_dto=post_create_dto)
 
         return await self._post_repository.upsert(dto=post_full_dto)

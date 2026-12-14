@@ -15,6 +15,17 @@ class AppSettings(BaseSettings):
         extra='ignore',
     )
 
+    # Приложение
+    APP: str = 'main:app'
+    HOST: str = '0.0.0.0'
+    PORT: int = 8000
+    SWAGGER_TITLE: str = 'Blog API'
+    APP_VERSION: str = '1.0.0'
+    ROOT_PATH: str = ''
+    IS_DEBUG: bool = False
+    STATIC_PATH: str = 'src/static'
+    AUTH_URL: str = 'http://127.0.0.1:8000'
+
     # База данных
     SQL_DSN: str = 'postgresql+asyncpg://postgres:qwerty@localhost:5432/blog_api'
     POSTGRES_USER: str = 'postgres'
@@ -30,9 +41,6 @@ class AppSettings(BaseSettings):
     ACCESS_TOKEN_EXPIRES_MINUTES: int = 15
     REFRESH_TOKEN_EXPIRES_MINUTES: int = 60 * 24 * 30
     APPLICATION_ID: int = 1
-
-    # Отладка
-    IS_DEBUG: bool = False
 
 
 app_settings = AppSettings()
