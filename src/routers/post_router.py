@@ -1,11 +1,14 @@
 """Роутер для работы с постами."""
 
+from datetime import datetime
 from typing import Annotated
 from typing import List
+from typing import Optional
 
 from fastapi import Depends
 from fastapi import HTTPException
 from fastapi import Path
+from fastapi import Query
 from fastapi import status
 
 from src.controllers import PostController
@@ -14,6 +17,7 @@ from src.schemas.data_transfer_objects import PostCreateDto
 from src.schemas.data_transfer_objects import PostFullDto
 from src.schemas.data_transfer_objects import PostShortDto
 from src.schemas.data_transfer_objects import PostUpdateDto
+from src.utils import SessionManager
 from .custom_router import CustomRouter
 
 web_post_router = CustomRouter(
@@ -45,6 +49,56 @@ async def get_post_many(
     """
 
     return await post_controller.get_post_many()
+
+
+@web_post_router.api_router.get(
+    path='/user/{user_id}',
+    summary='Посты пользователя',
+    description='Возвращает посты пользователя с пагинацией и фильтром по дате создания.',
+    response_description='Список кратких DTO постов.',
+)
+async def get_post_many_by_user(
+    post_controller: Annotated[PostController, Depends(get_post_controller)],
+    user_id: int = Path(
+        description='ID пользователя',
+        ge=1,
+        examples=[1],
+    ),
+    limit: int = Query(
+        default=10,
+        description='Максимальное количество постов',
+        ge=1,
+        le=100,
+        examples=[10],
+    ),
+    offset: int = Query(
+        default=0,
+        description='Смещение выборки',
+        ge=0,
+        examples=[0],
+    ),
+    created_from: Optional[datetime] = Query(
+        default=None,
+        description='Нижняя граница даты создания поста (ISO 8601)',
+        examples=['2025-01-01T00:00:00'],
+    ),
+    created_to: Optional[datetime] = Query(
+        default=None,
+        description='Верхняя граница даты создания поста (ISO 8601)',
+        examples=['2025-12-31T23:59:59'],
+    ),
+) -> List[PostShortDto]:
+    """
+    Получение постов пользователя с фильтрами.
+    """
+
+    return await post_controller.get_posts_by_user(
+        user_id=user_id,
+        limit=limit,
+        offset=offset,
+        created_from=created_from,
+        created_to=created_to,
+    )
 
 
 @web_post_router.api_router.get(
@@ -80,7 +134,7 @@ async def get_post_by_id(
     path='',
     status_code=status.HTTP_201_CREATED,
     summary='Создание поста',
-    description='Создаёт новый пост блога.',
+    description='Создаёт новый пост от имени текущего пользователя.',
     response_description='Полный DTO созданного поста.',
 )
 async def create_post(
@@ -91,7 +145,10 @@ async def create_post(
     Создание поста.
     """
 
-    return await post_controller.create_post(post_create_dto=post_create_dto)
+    return await post_controller.create_post(
+        post_create_dto=post_create_dto,
+        user_id=SessionManager.get_user_id(),
+    )
 
 
 @web_post_router.api_router.patch(

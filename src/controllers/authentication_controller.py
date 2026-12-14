@@ -53,15 +53,18 @@ class AuthenticationController(TokensController):
         :return: Признак корректности токена.
         """
 
+        if token_dto.id is None:
+            return False
+
         token_dto_from_db: Optional[Union[AccessTokenFullDto, RefreshTokenFullDto]]
 
         if is_refresh:
             token_dto_from_db = await self._refresh_token_repository.get_one_full_by_id(
-                object_id=token_dto.id,  # type: ignore[arg-type]
+                object_id=token_dto.id,
             )
         else:
             token_dto_from_db = await self._access_token_repository.get_one_full_by_id(
-                object_id=token_dto.id,  # type: ignore[arg-type]
+                object_id=token_dto.id,
             )
 
         if token_dto_from_db is None:
@@ -85,8 +88,9 @@ class AuthenticationController(TokensController):
         token_dto = CommonUtils.decode_jwt_token(token=refresh_token_request.refresh_token)
 
         if await self._check_token(token_dto=token_dto, is_refresh=True):
+            assert token_dto.id is not None
             await self._refresh_token_repository.delete_one_by_id(
-                object_id=token_dto.id,  # type: ignore[arg-type]
+                object_id=token_dto.id,
             )
             CustomLogger.info(f'User {token_dto.user_id} logged out')
 
@@ -119,8 +123,9 @@ class AuthenticationController(TokensController):
 
                 if user_dto:
                     if not user_dto.is_deleted:
+                        assert user_dto.id is not None
                         session = external_request_session.get()
-                        session.user_id = user_dto.id  # type: ignore[assignment]
+                        session.user_id = user_dto.id
 
                         return VerifyAccessTokenResponseMapper.map_verify_access_token_response(
                             access_token=verify_access_token_request.access_token,
@@ -153,6 +158,8 @@ class AuthenticationController(TokensController):
 
                 if user_dto:
                     if not user_dto.is_deleted:
+                        assert token_dto.id is not None
+                        assert user_dto.id is not None
                         await self._refresh_token_repository.delete_one_by_id(object_id=token_dto.id)
                         CustomLogger.info(f'Refresh tokens for user {user_dto.id}')
 

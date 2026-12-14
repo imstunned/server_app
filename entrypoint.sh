@@ -1,5 +1,4 @@
 #!/bin/sh
-# Точка входа контейнера: применяем миграции и запускаем приложение.
 set -e
 
 echo "Applying database migrations..."

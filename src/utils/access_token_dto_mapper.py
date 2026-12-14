@@ -23,6 +23,9 @@ class AccessTokenDtoMapper:
         :return: DTO access-токена.
         """
 
+        if refresh_token_dto.id is None:
+            raise ValueError('Нельзя создать access-токен для refresh-токена без ID')
+
         now = datetime.now().replace(microsecond=0)
 
         return AccessTokenFullDto(

@@ -28,11 +28,11 @@ class PostModel(MixinAutoIdModel, MixinSoftDeleteModel):
         'schema': app_settings.POSTS_SQL_SCHEMA,
     }
 
-    author_id: Mapped[int] = mapped_column(
+    user_id: Mapped[int] = mapped_column(
         Integer,
         ForeignKey(UserModel.id, ondelete='CASCADE'),
         nullable=False,
-        comment='ID автора поста',
+        comment='ID пользователя, создавшего пост',
     )
     name: Mapped[str] = mapped_column(
         String(255),

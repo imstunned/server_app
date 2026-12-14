@@ -5,14 +5,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-COPY requirements/requirements.txt ./requirements.txt
+COPY requirements/requirements.txt ./requirements/requirements.txt
 
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r /app/requirements/requirements.txt \
+    && pip cache purge
 
-COPY . .
+COPY . /app
 
-RUN chmod +x docker/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
 
 EXPOSE 8000
 
-CMD ["sh", "docker/entrypoint.sh"]
+ENTRYPOINT ["/app/entrypoint.sh"]
