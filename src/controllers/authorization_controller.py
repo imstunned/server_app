@@ -1,5 +1,7 @@
 """Контроллер для авторизации пользователя."""
 
+from typing import Tuple
+
 from passlib.context import CryptContext
 
 from src.builtin_types import CustomLogger
@@ -32,12 +34,12 @@ class AuthorizationController(TokensController):
         )
         self._password_context = password_context
 
-    async def login_user(self, login_request: LoginRequestSchema) -> TokensResponse:
+    async def login_user(self, login_request: LoginRequestSchema) -> Tuple[TokensResponse, str, str]:
         """
         Вход пользователя в приложение.
 
         :param login_request: Данные для входа пользователя.
-        :return: При успешном входе возвращается пара токенов.
+        :return: Пара токенов, имя пользователя и e-mail.
         :raise InvalidCredentialsError: Если логин или пароль неверны.
         """
 
@@ -52,8 +54,9 @@ class AuthorizationController(TokensController):
 
             if is_valid_password:
                 CustomLogger.info(f'User {user_dto.id} logged in')
+                tokens_response = await self.create_tokens(user_id=user_dto.id)  # type: ignore[arg-type]
 
-                return await self.create_tokens(user_id=user_dto.id)  # type: ignore[arg-type]
+                return tokens_response, user_dto.username, user_dto.email
 
         CustomLogger.warning(f'Invalid credentials for login {login_request.login}')
 
