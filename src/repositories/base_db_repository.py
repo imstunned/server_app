@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.builtin_types import CustomLogger
 from src.exceptions import ConflictError
 from src.interfaces.repositories import BaseRepositoryInterface
 from src.models import MixinAutoIdModel
@@ -161,8 +162,10 @@ class BaseDbRepository(BaseRepositoryInterface, Generic[ModelType, FullSchema, S
             # прийти раньше коммита (teardown зависимости выполняется после отправки
             # ответа) и увидеть устаревшие данные.
             await self.commit()
+            CustomLogger.debug(f'Upserted {self._model_type.__name__} id={model.id}')
         except IntegrityError as exc:
             await self._async_db_session.rollback()
+            CustomLogger.warning(f'Integrity error on upsert {self._model_type.__name__}: {exc}')
 
             raise ConflictError('Нарушено ограничение уникальности данных') from exc
 
@@ -184,5 +187,6 @@ class BaseDbRepository(BaseRepositoryInterface, Generic[ModelType, FullSchema, S
 
         result = await self._async_db_session.execute(statement=delete_statement)
         await self.commit()
+        CustomLogger.debug(f'Delete {self._model_type.__name__} id={object_id}: {result.rowcount == 1}')
 
         return result.rowcount == 1

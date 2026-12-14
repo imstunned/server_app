@@ -9,6 +9,8 @@ from .invalid_access_token_error import InvalidAccessTokenError
 from .invalid_credentials_error import InvalidCredentialsError
 from .invalid_refresh_token_error import InvalidRefreshTokenError
 from .invalid_token_error import InvalidTokenError
+from .not_found_error import NotFoundError
+from .validation_error import ValidationError
 
 __all__ = [
     'BaseCustomError',
@@ -19,5 +21,7 @@ __all__ = [
     'InvalidCredentialsError',
     'InvalidRefreshTokenError',
     'InvalidTokenError',
+    'NotFoundError',
+    'ValidationError',
     'register_exception_handlers',
 ]

@@ -4,7 +4,6 @@ from typing import Annotated
 from typing import Any
 from typing import Dict
 
-from fastapi import APIRouter
 from fastapi import Depends
 from fastapi import status
 
@@ -15,12 +14,15 @@ from src.schemas.requests import VerifyAccessTokenRequest
 from src.schemas.responses import DeleteExpiredTokensResponse
 from src.schemas.responses import TokensResponse
 from src.schemas.responses import VerifyAccessTokenResponse
+from .custom_router import CustomRouter
 
-authentication_router = APIRouter(
-    prefix='/authentication',
-    tags=['Аутентификация'],
+web_authentication_router = CustomRouter(
+    router_prefix='/authentication',
+    name='Аутентификация',
+    description='Методы для проверки и обновления токенов',
     deprecated=False,
     dependencies=None,
+    has_authentication=False,
     responses={
         status.HTTP_400_BAD_REQUEST: {
             'description': 'Недействительный токен',
@@ -35,7 +37,7 @@ authentication_router = APIRouter(
 )
 
 
-@authentication_router.post(
+@web_authentication_router.api_router.post(
     path='/logout',
     summary='Выход из приложения',
     description='Удаляет refresh-токен (и связанные access-токены) из БД.',
@@ -52,11 +54,11 @@ async def logout(
     return await authentication_controller.logout_user(refresh_token_request=refresh_token_request)
 
 
-@authentication_router.post(
+@web_authentication_router.api_router.post(
     path='/verify_access_token',
     summary='Проверка access-токена',
     description='Проверяет подпись, срок действия и наличие токена в БД.',
-    response_description='Текущий access-токен.',
+    response_description='Текущий access-токен и информация о сессии.',
 )
 async def verify_access_token(
     verify_access_token_request: VerifyAccessTokenRequest,
@@ -71,7 +73,7 @@ async def verify_access_token(
     )
 
 
-@authentication_router.post(
+@web_authentication_router.api_router.post(
     path='/refresh_tokens',
     summary='Обновление пары токенов',
     description='Проверяет refresh-токен, удаляет его и выдаёт новую пару токенов.',
@@ -88,7 +90,7 @@ async def refresh_tokens(
     return await authentication_controller.refresh_tokens(refresh_token_request=refresh_token_request)
 
 
-@authentication_router.delete(
+@web_authentication_router.api_router.delete(
     path='/delete_expired_tokens',
     summary='Удаление просроченных токенов',
     description='Удаляет из БД все refresh-токены с истёкшим сроком действия.',
@@ -102,3 +104,6 @@ async def delete_expired_tokens(
     """
 
     return await authentication_controller.delete_expired_tokens()
+
+
+authentication_router = web_authentication_router.api_router

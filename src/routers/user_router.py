@@ -1,9 +1,8 @@
-"""Роутер для работы с пользователями."""
+"""Роутер для работы с пользователями (web)."""
 
 from typing import Annotated
 from typing import List
 
-from fastapi import APIRouter
 from fastapi import Depends
 from fastapi import HTTPException
 from fastapi import Path
@@ -14,12 +13,15 @@ from src.dependencies import get_user_controller
 from src.schemas.data_transfer_objects import UserCreateDto
 from src.schemas.data_transfer_objects import UserShortDto
 from src.schemas.data_transfer_objects import UserUpdateDto
+from .custom_router import CustomRouter
 
-user_router = APIRouter(
-    prefix='/user',
-    tags=['Пользователи'],
+web_user_router = CustomRouter(
+    router_prefix='/user',
+    name='Пользователи',
+    description='Методы для работы с пользователями',
     deprecated=False,
     dependencies=None,
+    has_authentication=False,
     responses={
         status.HTTP_404_NOT_FOUND: {
             'description': 'Пользователь не найден',
@@ -28,7 +30,7 @@ user_router = APIRouter(
 )
 
 
-@user_router.get(
+@web_user_router.api_router.get(
     path='/many',
     summary='Список пользователей',
     description='Возвращает список всех пользователей.',
@@ -44,7 +46,7 @@ async def get_user_many(
     return await user_controller.get_user_many()
 
 
-@user_router.get(
+@web_user_router.api_router.get(
     path='/{user_id}',
     summary='Пользователь по ID',
     description='Возвращает одного пользователя по его идентификатору.',
@@ -73,7 +75,7 @@ async def get_user_by_id(
     return user
 
 
-@user_router.post(
+@web_user_router.api_router.post(
     path='',
     status_code=status.HTTP_201_CREATED,
     summary='Создание пользователя',
@@ -91,7 +93,7 @@ async def create_user(
     return await user_controller.create_user(user_create_dto=user_create_dto)
 
 
-@user_router.patch(
+@web_user_router.api_router.patch(
     path='/{user_id}',
     summary='Обновление пользователя',
     description='Частично обновляет поля пользователя.',
@@ -121,7 +123,7 @@ async def update_user(
     return user
 
 
-@user_router.delete(
+@web_user_router.api_router.delete(
     path='/{user_id}',
     summary='Удаление пользователя',
     description='Удаляет пользователя по его идентификатору.',
@@ -148,3 +150,6 @@ async def delete_user(
         )
 
     return is_deleted
+
+
+user_router = web_user_router.api_router
