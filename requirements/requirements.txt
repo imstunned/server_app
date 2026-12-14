@@ -9,4 +9,6 @@ bcrypt==4.0.1
 python-jose[cryptography]==3.5.0
 python-multipart==0.0.20
 aiohttp==3.13.2
+aiosmtplib==5.0.0
+aiofile==3.9.0
 ping3==4.0.8
