@@ -12,3 +12,11 @@ aiohttp==3.13.2
 aiosmtplib==5.0.0
 aiofile==3.9.0
 ping3==4.0.8
+flake8==7.5.0
+flake8-bugbear==26.12.12
+flake8-builtins==3.2.0
+flake8-pydantic==0.3.1
+mypy==2.4.1
+types-passlib==1.7.7.20260211
+types-python-jose==3.5.0.20260408
+typing_extensions==4.14.1

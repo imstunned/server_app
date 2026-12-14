@@ -1,0 +1,42 @@
+<mxfile host="app.diagrams.net" modified="2026-12-14T18:00:00.000Z" agent="OpenCode" version="24.0.0">
+  <diagram id="blog-api-erd" name="Blog API ERD">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="users_user" value="users.user&#xa;─────────────&#xa;PK id : integer&#xa;username : varchar(50) UNIQUE&#xa;email : varchar(120) UNIQUE&#xa;login : varchar(255) UNIQUE&#xa;password : varchar(255)&#xa;last_login_at : timestamp NULL&#xa;is_deleted : boolean&#xa;deleted_by : integer NULL&#xa;deleted_at : timestamp NULL" style="shape=rectangle;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="60" y="60" width="300" height="220" as="geometry" />
+        </mxCell>
+
+        <mxCell id="users_refresh_token" value="users.refresh_token&#xa;─────────────&#xa;PK id : integer&#xa;FK user_id : integer → users.user.id (CASCADE)&#xa;expire_at : timestamp&#xa;created_at : timestamp DEFAULT now()" style="shape=rectangle;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="460" y="60" width="330" height="150" as="geometry" />
+        </mxCell>
+
+        <mxCell id="users_access_token" value="users.access_token&#xa;─────────────&#xa;PK id : integer&#xa;FK user_id : integer → users.user.id (CASCADE)&#xa;FK refresh_id : integer → users.refresh_token.id (CASCADE)&#xa;expire_at : timestamp&#xa;created_at : timestamp DEFAULT now()" style="shape=rectangle;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="460" y="280" width="390" height="170" as="geometry" />
+        </mxCell>
+
+        <mxCell id="post_post" value="post.post&#xa;─────────────&#xa;PK id : integer&#xa;FK user_id : integer → users.user.id (CASCADE)&#xa;name : varchar(255)&#xa;content : text&#xa;created_at : timestamp DEFAULT now()&#xa;is_deleted : boolean&#xa;deleted_by : integer NULL&#xa;deleted_at : timestamp NULL" style="shape=rectangle;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="60" y="360" width="330" height="220" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge_user_refresh" value="1 : N" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="users_user" target="users_refresh_token">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge_user_access" value="1 : N" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="users_user" target="users_access_token">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge_refresh_access" value="1 : N" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="users_refresh_token" target="users_access_token">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge_user_post" value="1 : N" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="users_user" target="post_post">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

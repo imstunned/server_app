@@ -9,8 +9,8 @@ class BaseResponseError(BaseCustomError):
     """
 
     def __init__(self, message: str, code: int):
-        super().__init__(message=message)
-        self._code = code
+        super().__init__(message)
+        self._code = int(code)
 
     @property
     def code(self) -> int:
